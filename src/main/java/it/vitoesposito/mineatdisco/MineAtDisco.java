@@ -789,12 +789,14 @@ public final class MineAtDisco implements ClientModInitializer {
 
 	private static void playImmediate(SoundEvent sound, SoundSource category, float volume, float pitch,
 			double x, double y, double z) {
+		// Held effects call this while frame() walks the list: clearing the flag there would let the next one add to it.
+		boolean before = releasing;
 		releasing = true;
 		try {
 			Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(
 					sound, category, volume, pitch, SoundInstance.createUnseededRandom(), x, y, z));
 		} finally {
-			releasing = false;
+			releasing = before;
 		}
 	}
 
